@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { Suspense, useActionState, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { AuthHeader } from "@/components/auth/auth-header";
@@ -8,15 +8,38 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { signIn, type ActionState } from "./actions";
 
+function ConfirmationBanners() {
+  const searchParams = useSearchParams();
+  const confirmed = searchParams.get("confirmed") === "true";
+  const confirmError = searchParams.get("error") === "confirmation-failed";
+
+  if (confirmed) {
+    return (
+      <div className="rounded-lg border-l-4 border-success bg-success/10 px-4 py-3">
+        <p className="text-sm text-success">Email confirmed! You can now sign in.</p>
+      </div>
+    );
+  }
+
+  if (confirmError) {
+    return (
+      <div className="rounded-lg border-l-4 border-danger bg-danger/10 px-4 py-3">
+        <p className="text-sm text-danger">
+          Confirmation link is invalid or has expired. Please sign up again.
+        </p>
+      </div>
+    );
+  }
+
+  return null;
+}
+
 export default function EmailPasswordPage() {
   const [state, action, isPending] = useActionState<ActionState, FormData>(
     signIn,
     null
   );
   const [showPassword, setShowPassword] = useState(false);
-  const searchParams = useSearchParams();
-  const confirmed = searchParams.get("confirmed") === "true";
-  const confirmError = searchParams.get("error") === "confirmation-failed";
 
   return (
     <div className="flex flex-col gap-6">
@@ -26,23 +49,9 @@ export default function EmailPasswordPage() {
         subtitle="Sign in to your account to continue."
       />
 
-      {/* Confirmation success banner */}
-      {confirmed && (
-        <div className="rounded-lg border-l-4 border-success bg-success/10 px-4 py-3">
-          <p className="text-sm text-success">
-            Email confirmed! You can now sign in.
-          </p>
-        </div>
-      )}
-
-      {/* Confirmation error banner */}
-      {confirmError && (
-        <div className="rounded-lg border-l-4 border-danger bg-danger/10 px-4 py-3">
-          <p className="text-sm text-danger">
-            Confirmation link is invalid or has expired. Please sign up again.
-          </p>
-        </div>
-      )}
+      <Suspense>
+        <ConfirmationBanners />
+      </Suspense>
 
       {/* Action error banner */}
       {state?.error && (
@@ -64,10 +73,7 @@ export default function EmailPasswordPage() {
 
         {/* Password with show/hide */}
         <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor="password"
-            className="text-sm font-medium text-fg-soft"
-          >
+          <label htmlFor="password" className="text-sm font-medium text-fg-soft">
             Password
           </label>
           <div className="relative">
@@ -123,7 +129,6 @@ export default function EmailPasswordPage() {
         </Button>
       </form>
 
-      {/* Sign up link */}
       <p className="text-center text-sm text-fg-muted">
         Don&apos;t have an account?{" "}
         <Link
