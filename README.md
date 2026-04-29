@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# auth-patterns
+
+Reference collection of 7 authentication flows built with Next.js 15 App Router, TypeScript (strict), Supabase, and Tailwind v4.
+
+## Patterns
+
+| # | Pattern | Description |
+|---|---------|-------------|
+| 01 | **Email + Password** | Credential auth with Zod validation, Server Actions, sign up with email confirmation |
+| 02 | **OTP** | Supabase email OTP, two-step UI (email → 8-digit code entry) |
+| 03 | **2FA** | TOTP via Supabase MFA (`supabase.auth.mfa.*`), QR enrolment + code verify |
+| 04 | **Magic Link** | Supabase `signInWithOtp` with `emailRedirectTo`, waiting state UI |
+| 05 | **Passkey** | WebAuthn via `@simplewebauthn/browser` + `@simplewebauthn/server` |
+| 06 | **Social** | OAuth with Google + GitHub via `supabase.auth.signInWithOAuth` |
+| 07 | **Passcode** | Client-side 6-digit PIN with numeric keypad (no Supabase, demo only) |
+
+## Stack
+
+- **Next.js 15** App Router, Server Actions
+- **TypeScript** strict mode
+- **Supabase SSR** (`@supabase/ssr`)
+- **Tailwind v4** CSS-first config
+- **Zod** for form validation
+- **SimpleWebAuthn** v11 for passkey flows
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+cp .env.local.example .env.local
+# fill in your Supabase project values
+
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment Variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# WebAuthn (passkey pattern)
+NEXT_PUBLIC_RP_ID=localhost
+NEXT_PUBLIC_RP_NAME="Auth Patterns"
+NEXT_PUBLIC_ORIGIN=http://localhost:3000
+```
 
-## Learn More
+## Commands
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+pnpm dev        # development (turbopack)
+pnpm build      # production build
+pnpm typecheck  # tsc --noEmit
+pnpm lint
+```
