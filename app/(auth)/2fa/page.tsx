@@ -54,7 +54,7 @@ export default function TwoFactorPage() {
     setError(null);
     startTransition(async () => {
       const result = await loginWithTotp(factorId, value);
-      if (result?.error) {
+      if (result && "error" in result) {
         setError(result.error);
         setLoginCode("");
       }
