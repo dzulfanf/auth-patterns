@@ -49,5 +49,5 @@ export async function verifyOtp(
   });
 
   if (error) return { error: error.message };
-  redirect("/");
+  redirect("/?success=1");
 }

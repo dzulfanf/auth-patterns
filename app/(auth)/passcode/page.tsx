@@ -25,7 +25,7 @@ export default function PasscodePage() {
     setError(false);
     setTimeout(() => {
       if (value === CORRECT) {
-        router.push("/");
+        router.push("/?success=1");
       } else {
         setError(true);
         setVerifying(false);

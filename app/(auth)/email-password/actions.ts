@@ -48,7 +48,7 @@ export async function signIn(
     };
   }
 
-  redirect("/");
+  redirect("/?success=1");
 }
 
 export async function signUp(
@@ -94,7 +94,7 @@ export async function signUp(
 
   // If email confirmation is disabled, session is returned immediately
   if (data.session) {
-    redirect("/");
+    redirect("/?success=1");
   }
 
   // Email confirmation required

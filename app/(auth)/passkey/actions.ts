@@ -94,7 +94,7 @@ export async function verifyRegistration(
     // });
 
     cookieStore.delete(CHALLENGE_COOKIE);
-    redirect("/");
+    redirect("/?success=1");
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Verification failed." };
   }

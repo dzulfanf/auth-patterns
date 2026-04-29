@@ -54,7 +54,7 @@ export default function PasskeyPage() {
         const options = await getAuthenticationOptions();
         await startAuthentication({ optionsJSON: options });
         // TODO: call verifyAuthentication() once passkeys table is set up
-        router.push("/");
+        router.push("/?success=1");
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Authentication cancelled.";
         setErrorMsg(msg);

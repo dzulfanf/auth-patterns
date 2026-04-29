@@ -83,5 +83,5 @@ export async function loginWithTotp(
   });
 
   if (error) return { error: error.message };
-  redirect("/");
+  redirect("/?success=1");
 }
