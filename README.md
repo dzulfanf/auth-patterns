@@ -1,8 +1,8 @@
 # auth.patterns
 
-A reference collection of 7 production-ready authentication flows built with Next.js 15, Supabase, and Tailwind v4.
+<img width="1313" height="922" alt="auth.patterns" src="https://github.com/user-attachments/assets/63300759-ff89-4981-97cb-60ac00a17698" />
 
-Live demo: [auth.dzulfan.dev](https://auth.dzulfan.dev)
+A reference collection of 7 production-ready authentication flows built with Next.js 15, Supabase, and Tailwind v4.
 
 ## Patterns
 
