@@ -58,7 +58,7 @@ export async function getRegistrationOptions(email: string) {
 
 export async function verifyRegistration(
   response: RegistrationResponseJSON
-): Promise<{ error: string } | never> {
+): Promise<{ error: string } | void> {
   const cookieStore = await cookies();
   const challenge = cookieStore.get(CHALLENGE_COOKIE)?.value;
 
