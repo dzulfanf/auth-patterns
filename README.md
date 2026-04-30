@@ -71,6 +71,7 @@ app/
     passcode/
     error/              ← auth error fallback page
   auth/callback/        ← GET handler: OAuth + magic link code exchange
+  documentation/        ← technical walkthrough of all 7 patterns
   page.tsx              ← landing showcase grid
 components/
   auth/auth-header.tsx
