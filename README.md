@@ -90,3 +90,9 @@ lib/
 - **Passkey** — requires a `passkeys` table in Supabase for persistence. Schema in `app/(auth)/passkey/actions.ts`.
 - **2FA** — requires an existing authenticated session before enrolling TOTP.
 - **Passcode** — client-only demo, no Supabase dependency.
+
+
+## License
+
+MIT
+
