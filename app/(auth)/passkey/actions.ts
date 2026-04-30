@@ -64,8 +64,9 @@ export async function verifyRegistration(
 
   if (!challenge) return { error: "Challenge expired — please try again." };
 
+  let verified = false;
   try {
-    const { verified, registrationInfo } = await verifyRegistrationResponse({
+    const result = await verifyRegistrationResponse({
       response,
       expectedChallenge: challenge,
       expectedOrigin: ORIGIN,
@@ -73,14 +74,16 @@ export async function verifyRegistration(
       requireUserVerification: false,
     });
 
-    if (!verified || !registrationInfo) return { error: "Verification failed." };
+    if (!result.verified || !result.registrationInfo) {
+      return { error: "Verification failed." };
+    }
 
     // TODO: Persist to DB
     // const {
     //   credential: { id: credentialID, publicKey, counter },
     //   credentialDeviceType,
     //   credentialBackedUp,
-    // } = registrationInfo;
+    // } = result.registrationInfo;
     //
     // const supabase = await createClient();
     // await supabase.from("passkeys").insert({
@@ -94,10 +97,12 @@ export async function verifyRegistration(
     // });
 
     cookieStore.delete(CHALLENGE_COOKIE);
-    redirect("/?success=1");
+    verified = true;
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Verification failed." };
   }
+
+  if (verified) redirect("/?success=1");
 }
 
 export async function getAuthenticationOptions() {
