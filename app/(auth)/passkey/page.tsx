@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { startRegistration, startAuthentication } from "@simplewebauthn/browser";
 import { AuthHeader } from "@/components/auth/auth-header";
 import { Button } from "@/components/ui/button";
@@ -13,9 +12,9 @@ type Status = "idle" | "prompting" | "ok" | "error";
 export default function PasskeyPage() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<Status>("idle");
+  const [okMsg, setOkMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
-  const router = useRouter();
 
   const isPrompting = status === "prompting" || isPending;
 
@@ -33,11 +32,13 @@ export default function PasskeyPage() {
         const options = await getRegistrationOptions(email);
         const regResponse = await startRegistration({ optionsJSON: options });
         const result = await verifyRegistration(regResponse);
-        if (result && "error" in result) {
+        if ("error" in result) {
           setErrorMsg(result.error);
           setStatus("error");
+        } else {
+          setOkMsg("Registration response verified. The credential is not stored in this demo.");
+          setStatus("ok");
         }
-        // redirect("/") is called server-side on success
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Registration cancelled.";
         setErrorMsg(msg);
@@ -54,7 +55,8 @@ export default function PasskeyPage() {
         const options = await getAuthenticationOptions();
         await startAuthentication({ optionsJSON: options });
         // TODO: call verifyAuthentication() once passkeys table is set up
-        router.push("/?success=1");
+        setOkMsg("Device prompt completed. Nothing was verified on the server, so you are not signed in.");
+        setStatus("ok");
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Authentication cancelled.";
         setErrorMsg(msg);
@@ -68,7 +70,7 @@ export default function PasskeyPage() {
       <AuthHeader
         step="Pattern 05"
         title="Passkey"
-        subtitle="Sign in or register using your device biometrics."
+        subtitle="Demo of the browser WebAuthn ceremony. It does not sign you in."
       />
 
       {/* Fingerprint frame */}
@@ -100,7 +102,7 @@ export default function PasskeyPage() {
       {status === "ok" && (
         <div className="rounded-lg border-l-4 border-success bg-success/10 px-4 py-3">
           <p className="text-sm text-success">
-            Success! Passkey operation completed.
+            {okMsg}
           </p>
         </div>
       )}

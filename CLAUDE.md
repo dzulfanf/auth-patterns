@@ -65,7 +65,8 @@ app/
       actions.ts        ← requestOtp(), verifyOtp()
     2fa/
       page.tsx          ← QR display + OTP verify
-      actions.ts        ← enrollTotp(), verifyTotp()
+      actions.ts        ← enrollTotp(), activateTotp(), verifyLogin(), removeTotp()
+      verify/           ← second step of sign-in
     magic-link/
       page.tsx          ← Email form → envelope waiting state
       actions.ts        ← sendMagicLink()
@@ -119,7 +120,7 @@ Copy `.env.local.example` → `.env.local` and fill in Supabase project values.
 
 **Server Actions pattern** — each auth route has a co-located `actions.ts` with `"use server"` at top. Actions return `{ ok, error, ... }` objects (never throw). Pages use `useActionState` or manual `useTransition` depending on complexity.
 
-**2FA note** — Supabase MFA requires an existing authenticated session before enrolling TOTP. In a real app, wire this as a post-login step, not a standalone page.
+**2FA note** — Supabase MFA requires an existing authenticated session before enrolling TOTP. Sign-in asks for the code at `/2fa/verify`; protected pages call `getAuthStatus()` from `lib/supabase/mfa.ts`.
 
 **Passkey note** — `app/(auth)/passkey/actions.ts` has a `TODO` comment for DB persistence. You need a `passkeys` table in Supabase to store credentials. Schema is in the file comment.
 
