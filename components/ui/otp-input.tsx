@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useCallback } from "react";
+import { useRef, useCallback, useEffect } from "react";
 import { cn } from "@/lib/utils";
 
 type Variant = "boxes" | "underline";
@@ -34,8 +34,14 @@ export function OtpInput({
     inputsRef.current[Math.max(0, Math.min(index, length - 1))]?.focus();
   }, [length]);
 
+  // After a rejected code is cleared, put the cursor back on the first box.
+  useEffect(() => {
+    if (error && value === "" && !disabled) focusAt(0);
+  }, [error, value, disabled, focusAt]);
+
   const handleChange = useCallback(
     (index: number, char: string) => {
+      if (disabled) return;
       const digit = char.replace(/\D/g, "").slice(-1);
       const next = value.split("");
       next[index] = digit;
@@ -56,11 +62,12 @@ export function OtpInput({
         }
       }
     },
-    [value, length, onChange, onComplete, focusAt]
+    [value, length, disabled, onChange, onComplete, focusAt]
   );
 
   const handleKeyDown = useCallback(
     (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (disabled && e.key === "Backspace") return;
       if (e.key === "Backspace") {
         e.preventDefault();
         const chars = value.split("");
@@ -81,12 +88,13 @@ export function OtpInput({
         focusAt(index + 1);
       }
     },
-    [value, onChange, focusAt]
+    [value, disabled, onChange, focusAt]
   );
 
   const handlePaste = useCallback(
     (e: React.ClipboardEvent<HTMLInputElement>) => {
       e.preventDefault();
+      if (disabled) return;
       const pasted = e.clipboardData
         .getData("text")
         .replace(/\D/g, "")
@@ -104,24 +112,24 @@ export function OtpInput({
         onComplete?.(newValue);
       }
     },
-    [length, onChange, onComplete, focusAt]
+    [length, disabled, onChange, onComplete, focusAt]
   );
 
   const boxBase =
-    "flex items-center justify-center text-center text-lg font-mono caret-transparent select-none outline-none transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50";
+    "flex items-center justify-center text-center text-lg font-mono caret-transparent select-none outline-none transition-all duration-150 read-only:cursor-not-allowed read-only:opacity-50";
 
   const boxVariant =
     variant === "boxes"
       ? cn(
           "w-11 h-13 rounded-lg border",
           error
-            ? "border-[var(--color-danger)] bg-[var(--color-danger)]/5"
-            : "border-[var(--color-border)] bg-[var(--color-surface)] focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent)]/25"
+            ? "border-[var(--color-danger)] bg-[var(--color-danger)]/5 focus:ring-2 focus:ring-[var(--color-danger)]"
+            : "border-[var(--color-fg-muted)] bg-[var(--color-surface)] focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent)]/25"
         )
       : cn(
           "w-10 h-12 border-b-2 bg-transparent rounded-none",
           error
-            ? "border-[var(--color-danger)]"
+            ? "border-[var(--color-danger)] focus:ring-2 focus:ring-[var(--color-danger)]"
             : "border-[var(--color-border)] focus:border-[var(--color-accent)]"
         );
 
@@ -145,7 +153,8 @@ export function OtpInput({
             inputMode="numeric"
             maxLength={1}
             value={displayValue}
-            disabled={disabled}
+            readOnly={disabled}
+            aria-disabled={disabled}
             aria-label={`Digit ${i + 1}`}
             className={cn(boxBase, boxVariant, "text-[var(--color-fg)]")}
             onChange={(e) => handleChange(i, e.target.value)}

@@ -2,7 +2,7 @@
 
 <img width="1313" height="922" alt="auth.patterns" src="https://github.com/user-attachments/assets/63300759-ff89-4981-97cb-60ac00a17698" />
 
-A reference collection of 7 reference authentication flows built with Next.js 16, Supabase, and Tailwind v4.
+A reference collection of 7 authentication flows built with Next.js 16, Supabase, and Tailwind v4.
 
 ## Patterns
 
@@ -89,7 +89,7 @@ lib/
 
 - **Passkey** — requires a `passkeys` table in Supabase for persistence. Schema in `app/(auth)/passkey/actions.ts`.
 - **2FA** — sign in with email and password, then enrol at `/2fa`. `/dashboard` requires `aal2` once a factor exists. Other sign-in methods are stopped at `/dashboard` too.
-- **2FA limits** — the check lives in the app. Data reached through the Supabase API also needs a restrictive RLS policy on `auth.jwt()->>'aal'`. Supabase has no recovery codes, so there is no self-service path after losing the authenticator.
+- **2FA limits** — the check lives in the app. Data reached through the Supabase API also needs a restrictive RLS policy on `auth.jwt()->>'aal'`. This demo has no backup factor or recovery codes (Supabase's recovery codes are still experimental), so there is no self-service path after losing the authenticator.
 - **Passcode** — client-only demo, no Supabase dependency.
 
 

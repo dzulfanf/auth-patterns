@@ -6,6 +6,8 @@ import { getAuthStatus } from "@/lib/supabase/mfa";
 import { TotpEnroll } from "./totp-enroll";
 import { TotpRemove } from "./totp-remove";
 
+export const metadata = { title: "Two-factor auth · Auth Patterns" };
+
 export default async function TwoFactorPage() {
   const supabase = await createClient();
   const auth = await getAuthStatus(supabase);
@@ -27,8 +29,18 @@ export default async function TwoFactorPage() {
     );
   }
 
-  const { data: factors } = await supabase.auth.mfa.listFactors();
-  const enabled = (factors?.totp.length ?? 0) > 0;
+  const { data: factors, error } = await supabase.auth.mfa.listFactors();
+  if (error) {
+    return (
+      <div className="flex flex-col gap-6">
+        <AuthHeader step="Pattern 03" title="Two-Factor Auth" />
+        <p role="alert" className="text-center text-sm text-danger">
+          Could not load your 2FA status. Reload the page to try again.
+        </p>
+      </div>
+    );
+  }
+  const enabled = factors.totp.length > 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -42,7 +54,7 @@ export default async function TwoFactorPage() {
         }
       />
       {enabled ? <TotpRemove /> : <TotpEnroll />}
-      <Link href="/dashboard" className="text-center text-sm text-fg-muted hover:text-accent">
+      <Link href="/dashboard" className="text-center text-sm text-fg-soft hover:text-accent">
         Go to dashboard
       </Link>
     </div>

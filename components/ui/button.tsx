@@ -12,10 +12,10 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantStyles: Record<Variant, string> = {
   primary: [
-    "bg-[var(--color-accent)] text-white",
-    "hover:bg-[var(--color-accent-hi)]",
+    "bg-[#2563eb] text-white",
+    "hover:bg-[#1d4ed8]",
     "hover:shadow-[0_0_20px_rgba(59,130,246,0.6)]",
-    "disabled:bg-[var(--color-accent)] disabled:opacity-50 disabled:shadow-none",
+    "disabled:bg-[#2563eb] disabled:opacity-50 disabled:shadow-none",
   ].join(" "),
   ghost: [
     "bg-transparent text-[var(--color-fg-soft)]",

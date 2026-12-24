@@ -99,22 +99,23 @@ export default function PasskeyPage() {
       </div>
 
       {/* Status messages */}
-      {status === "ok" && (
-        <div className="rounded-lg border-l-4 border-success bg-success/10 px-4 py-3">
-          <p className="text-sm text-success">
+      {/* Always mounted so screen readers announce changes. */}
+      <div role="status" className="empty:hidden">
+        {status === "ok" && (
+          <p className="rounded-lg border-l-4 border-success bg-success/10 px-4 py-3 text-sm text-success">
             {okMsg}
           </p>
-        </div>
-      )}
+        )}
+        {isPrompting && (
+          <p className="text-center text-sm text-[var(--color-fg-soft)]">
+            Follow your device prompt to continue…
+          </p>
+        )}
+      </div>
       {status === "error" && errorMsg && (
-        <div className="rounded-lg border-l-4 border-danger bg-danger/10 px-4 py-3">
+        <div role="alert" className="rounded-lg border-l-4 border-danger bg-danger/10 px-4 py-3">
           <p className="text-sm text-danger">{errorMsg}</p>
         </div>
-      )}
-      {isPrompting && (
-        <p className="text-center text-sm text-[var(--color-fg-muted)]">
-          Follow your device prompt to continue…
-        </p>
       )}
 
       <div className="flex flex-col gap-4">

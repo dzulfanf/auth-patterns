@@ -67,7 +67,7 @@ export default function OtpPage() {
         <AuthHeader
           step="Pattern 02"
           title="Check your email"
-          subtitle={`We sent an 8-digit code to ${email}`}
+          subtitle={`We sent an 8-digit code to ${email}. It submits after the eighth digit.`}
         />
 
         {error && (
