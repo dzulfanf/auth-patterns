@@ -100,53 +100,32 @@ export async function verifyOtp(_prev, formData) {
 }`;
 
 const CODE_ENROLL_TOTP = `// app/(auth)/2fa/actions.ts
-export async function enrollTotp(): Promise<EnrollState> {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "You must be signed in before enrolling 2FA." };
-
-  // Unenroll all existing TOTP factors first (clean slate)
-  const { data: existing } = await supabase.auth.mfa.listFactors();
-  for (const f of existing?.all?.filter(f => f.factor_type === "totp") ?? []) {
-    await supabase.auth.mfa.unenroll({ factorId: f.id });
+// Clear abandoned enrolments only. A verified factor is never touched here.
+for (const factor of factors.all) {
+  if (factor.factor_type === "totp" && factor.status === "unverified") {
+    await supabase.auth.mfa.unenroll({ factorId: factor.id });
   }
+}
 
-  const { data, error } = await supabase.auth.mfa.enroll({
-    factorType: "totp",
-    friendlyName: "totp-" + Date.now(),
-  });
-  if (error) return { error: error.message };
-  return { ok: true, factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
-}`;
+const { data, error } = await supabase.auth.mfa.enroll({
+  factorType: "totp",
+  friendlyName: "totp-" + Date.now(),
+});`;
 
 const CODE_ACTIVATE_TOTP = `// app/(auth)/2fa/actions.ts
-export async function activateTotp(factorId: string, code: string) {
-  const supabase = await createClient();
-  const { data: challenge, error: challengeError } =
-    await supabase.auth.mfa.challenge({ factorId });
-  if (challengeError) return { error: challengeError.message };
+const { error } = await supabase.auth.mfa.challengeAndVerify({
+  factorId,
+  code,
+});
+if (error) return { error: error.message };
+redirect("/dashboard");`;
 
-  const { error } = await supabase.auth.mfa.verify({
-    factorId,
-    challengeId: challenge.id,
-    code,
-  });
-  if (error) return { error: error.message };
-  return { ok: true };
-}`;
-
-const CODE_LOGIN_TOTP = `// app/(auth)/2fa/actions.ts
-export async function loginWithTotp(factorId: string, code: string) {
-  const supabase = await createClient();
-  // Same challenge + verify pattern as activateTotp
-  const { data: challenge } = await supabase.auth.mfa.challenge({ factorId });
-  const { error } = await supabase.auth.mfa.verify({
-    factorId,
-    challengeId: challenge.id,
-    code,
-  });
-  if (error) return { error: error.message };
-  redirect("/?success=1");
+const CODE_LOGIN_TOTP = `// lib/supabase/mfa.ts
+const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(
+  session.access_token
+);
+if (data.nextLevel === "aal2" && data.currentLevel !== "aal2") {
+  return { status: "needs-mfa", user };
 }`;
 
 const CODE_MAGIC_LINK = `// app/(auth)/magic-link/actions.ts
@@ -203,7 +182,8 @@ export async function getRegistrationOptions(email: string) {
   return options; // sent to browser for startRegistration()
 }`;
 
-const CODE_VERIFY_REG = `// app/(auth)/passkey/actions.ts
+const CODE_VERIFY_REG = `// Reference only: the demo verifies, but does not store the credential.
+// app/(auth)/passkey/actions.ts
 export async function verifyRegistration(response: RegistrationResponseJSON) {
   const challenge = cookieStore.get("webauthn_challenge")?.value;
   if (!challenge) return { error: "Challenge expired — please try again." };
@@ -239,36 +219,6 @@ export async function getAuthenticationOptions() {
   });
   await setChallengeCookie(options.challenge); // httpOnly, maxAge: 60s
   return options;
-}`;
-
-const CODE_VERIFY_AUTH = `// app/(auth)/passkey/actions.ts
-export async function verifyAuthentication(response: AuthenticationResponseJSON) {
-  const challenge = cookieStore.get("webauthn_challenge")?.value;
-  if (!challenge) return { error: "Challenge expired — please try again." };
-
-  const { data: passkey } = await supabase
-    .from("passkeys")
-    .select("*")
-    .eq("credential_id", response.id)
-    .single();
-  if (!passkey) return { error: "Passkey not found for this account." };
-
-  const result = await verifyAuthenticationResponse({
-    response,
-    expectedChallenge: challenge,
-    expectedOrigin: ORIGIN,
-    expectedRPID: RP_ID,
-    credential: {
-      id: passkey.credential_id,
-      publicKey: new Uint8Array(Buffer.from(passkey.public_key, "base64url")),
-      counter: passkey.counter,
-    },
-  });
-  // Update counter after each auth to prevent replay attacks
-  await supabase.from("passkeys")
-    .update({ counter: result.authenticationInfo.newCounter })
-    .eq("credential_id", response.id);
-  redirect("/?success=1");
 }`;
 
 const CODE_SOCIAL = `// app/(auth)/social/actions.ts
@@ -589,8 +539,8 @@ export default function DocumentationPage() {
               Two-Factor Auth (TOTP)
             </h2>
             <p className="mb-6 mt-2 text-sm text-fg-muted">
-              TOTP enrolment via Supabase MFA — QR code scan, code activation, then
-              ongoing login verification.
+              TOTP with Supabase MFA: enrol with a QR code, then require the code at
+              sign-in and on protected pages.
             </p>
 
             <div className="flex flex-col gap-3">
@@ -598,33 +548,27 @@ export default function DocumentationPage() {
                 num={1}
                 badge="server"
                 title="enrollTotp — generate QR"
-                desc="Called automatically on mount via useEffect. Unenrolls any existing TOTP factors first (clean slate), then calls supabase.auth.mfa.enroll(). Returns factorId, QR data URI, and plain-text secret."
+                desc="Runs when the user clicks the setup button. Removes unverified leftovers, then enrols a new factor and returns the QR data URI and setup key."
                 code={CODE_ENROLL_TOTP}
               />
               <StepCard
                 num={2}
                 badge="client"
                 title="Scan QR code"
-                desc="The QR data URI is rendered as an <Image> inside a white-background card. A 'Can't scan?' toggle reveals the plain-text secret for manual entry in the authenticator app."
+                desc="The user scans the QR code, or opens the setup key and types it into the authenticator app."
               />
               <StepCard
                 num={3}
                 badge="server"
                 title="activateTotp — activate factor"
-                desc="The user enters the 6-digit TOTP code from their app. The action calls mfa.challenge() to get a challengeId, then mfa.verify() to confirm the code. Returns { ok: true } to advance the UI to the login step."
+                desc="challengeAndVerify confirms the first code. The factor becomes verified and the session moves to aal2."
                 code={CODE_ACTIVATE_TOTP}
               />
               <StepCard
                 num={4}
-                badge="client"
-                title="Login prompt"
-                desc="After activation, the step switches to 'login'. The UI shows a success badge and a fresh OtpInput. The user enters their current TOTP code to complete sign-in."
-              />
-              <StepCard
-                num={5}
                 badge="server"
-                title="loginWithTotp — verify and redirect"
-                desc="Identical challenge + verify pattern to activation, but calls redirect('/?success=1') on success instead of returning."
+                title="getAuthStatus — require the code"
+                desc="After a password sign-in, and on every protected page, a user with a verified factor and an aal1 session is sent to /2fa/verify."
                 code={CODE_LOGIN_TOTP}
               />
             </div>
@@ -685,8 +629,9 @@ export default function DocumentationPage() {
               Passkey (WebAuthn)
             </h2>
             <p className="mb-6 mt-2 text-sm text-fg-muted">
-              Biometric authentication using the WebAuthn API via SimpleWebAuthn v11.
-              Challenge is stored in an httpOnly cookie to prevent CSRF.
+              Biometric authentication using the WebAuthn API via SimpleWebAuthn v13.
+              This demo does not store credentials or sign you in. Steps that need a
+              database are the reference design. Challenge is stored in an httpOnly cookie to prevent CSRF.
             </p>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -704,7 +649,7 @@ export default function DocumentationPage() {
                     num: 2,
                     badge: "server",
                     title: "getRegistrationOptions",
-                    desc: "Fetches existing credentials for the email to populate excludeCredentials (prevents duplicate registration). Challenge is stored in an httpOnly cookie with maxAge: 60.",
+                    desc: "With a database, pass existing credentials as excludeCredentials to block duplicates. Challenge is stored in an httpOnly cookie with maxAge: 60.",
                     code: CODE_GET_REG_OPTIONS,
                   },
                   {
@@ -717,7 +662,7 @@ export default function DocumentationPage() {
                     num: 4,
                     badge: "server",
                     title: "verifyRegistration + save",
-                    desc: "Reads challenge from the cookie, verifies the response, then inserts credential_id, public_key (base64url), counter, and transports into the Supabase passkeys table. Redirects on success.",
+                    desc: "The demo reads the challenge from the cookie and verifies the response. Storing credential_id, public_key and counter is left as a TODO.",
                     code: CODE_VERIFY_REG,
                   },
                 ]}
@@ -749,9 +694,8 @@ export default function DocumentationPage() {
                   {
                     num: 4,
                     badge: "server",
-                    title: "verifyAuthentication + update counter",
-                    desc: "Looks up the credential by response.id, verifies the signature, then updates the counter in the DB to prevent replay attacks. Redirects on success.",
-                    code: CODE_VERIFY_AUTH,
+                    title: "Server verification (not implemented)",
+                    desc: "A real app looks up the credential by response.id, verifies the signature, updates the counter and only then creates a session. This demo stops before that.",
                   },
                 ]}
               />
@@ -759,9 +703,8 @@ export default function DocumentationPage() {
 
             <div className="mt-4">
               <InfoNote>
-                Credential data (credential_id, public_key, counter) is stored in a Supabase
-                passkeys table. The service role key is used for DB access since WebAuthn
-                does not go through Supabase Auth directly.
+                No passkeys table or session is wired up. Treat this pattern as a look at the
+                browser ceremony, not as a sign-in you can copy.
               </InfoNote>
             </div>
           </section>

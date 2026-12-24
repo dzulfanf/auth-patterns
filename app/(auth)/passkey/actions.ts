@@ -14,7 +14,6 @@
 //   created_at       timestamptz default now()
 // );
 
-import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import {
   generateRegistrationOptions,
@@ -58,13 +57,12 @@ export async function getRegistrationOptions(email: string) {
 
 export async function verifyRegistration(
   response: RegistrationResponseJSON
-): Promise<{ error: string } | void> {
+): Promise<{ error: string } | { ok: true }> {
   const cookieStore = await cookies();
   const challenge = cookieStore.get(CHALLENGE_COOKIE)?.value;
 
   if (!challenge) return { error: "Challenge expired — please try again." };
 
-  let verified = false;
   try {
     const result = await verifyRegistrationResponse({
       response,
@@ -97,12 +95,10 @@ export async function verifyRegistration(
     // });
 
     cookieStore.delete(CHALLENGE_COOKIE);
-    verified = true;
+    return { ok: true };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Verification failed." };
   }
-
-  if (verified) redirect("/?success=1");
 }
 
 export async function getAuthenticationOptions() {

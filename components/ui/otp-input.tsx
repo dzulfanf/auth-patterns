@@ -50,7 +50,8 @@ export function OtpInput({
 
       if (digit && index === length - 1) {
         const complete = filled.join("");
-        if (complete.length === length && !complete.includes("")) {
+        // Gaps join as "", so a short string means a box is still empty.
+        if (complete.length === length) {
           onComplete?.(complete);
         }
       }

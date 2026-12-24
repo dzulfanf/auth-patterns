@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getAuthStatus } from "@/lib/supabase/mfa";
 import { emailPasswordSchema } from "@/lib/schemas";
 
 export type ActionState = {
@@ -48,7 +49,16 @@ export async function signIn(
     };
   }
 
-  redirect("/?success=1");
+  // The password only gets the session to aal1. Ask for the code if a factor exists.
+  const auth = await getAuthStatus(supabase);
+  if (auth.status === "signed-out") {
+    return {
+      error: "Could not confirm your session. Please try again.",
+      fields: { email: parsed.data.email },
+    };
+  }
+
+  redirect(auth.status === "needs-mfa" ? "/2fa/verify" : "/dashboard");
 }
 
 export async function signUp(

@@ -110,8 +110,8 @@ export default function HomePage() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-fg-soft">
-            A single Next.js 15 project housing 7 production-ready authentication
-            flows — from email/password to passkeys. Copy what you need.
+            A single Next.js 15 project housing 7 reference authentication
+            flows — from email/password to passkeys. Read the limits before you copy.
           </p>
 
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
