@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Auth Patterns",
-  description: "Reference collection of 7 authentication flows built with Next.js 15, Supabase, and Tailwind v4.",
+  description: "Reference collection of 7 authentication flows built with Next.js 16, Supabase, and Tailwind v4.",
 };
 
 export default function RootLayout({

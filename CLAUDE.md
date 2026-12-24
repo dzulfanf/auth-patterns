@@ -1,6 +1,6 @@
 # auth-patterns
 
-Reference collection of 7 authentication flows built with Next.js 15 App Router, TypeScript (strict), Supabase, and Tailwind v4.
+Reference collection of 7 authentication flows built with Next.js 16 App Router, TypeScript (strict), Supabase, and Tailwind v4.
 
 ## What this project is
 
@@ -17,7 +17,7 @@ A single Next.js project housing 7 separate auth UX patterns, each as its own ro
 
 ## Stack
 
-- **Next.js 15** App Router, Server Actions (`"use server"`)
+- **Next.js 16** App Router, Server Actions (`"use server"`)
 - **TypeScript** strict mode
 - **Supabase SSR** (`@supabase/ssr`) — server client via `lib/supabase/server.ts`, browser client via `lib/supabase/client.ts`
 - **Tailwind v4** CSS-first config (no `tailwind.config.ts`, tokens live in `app/globals.css` under `@theme {}`)

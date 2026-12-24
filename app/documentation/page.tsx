@@ -52,7 +52,11 @@ export async function signIn(_prev: ActionState, formData: FormData) {
     password: parsed.data.password,
   });
   if (error) return { error: error.message };
-  redirect("/?success=1");
+
+  // The password only gets the session to aal1.
+  const auth = await getAuthStatus(supabase);
+  if (auth.status === "signed-out") return { error: "Please try again." };
+  redirect(auth.status === "needs-mfa" ? "/2fa/verify" : "/dashboard");
 }`;
 
 const CODE_SIGN_UP = `// app/(auth)/email-password/actions.ts
@@ -450,7 +454,7 @@ export default function DocumentationPage() {
                     num: 3,
                     badge: "server",
                     title: "Redirect on success",
-                    desc: "redirect('/?success=1') is called outside the try-catch to avoid the NEXT_REDIRECT error. The SuccessToast component reads ?success=1 from the URL.",
+                    desc: "A user with a verified TOTP factor goes to /2fa/verify, everyone else to /dashboard. redirect() is called outside any try-catch to avoid swallowing NEXT_REDIRECT.",
                   },
                 ]}
               />

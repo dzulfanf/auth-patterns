@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthHeader } from "@/components/auth/auth-header";
-import { Button } from "@/components/ui/button";
+import { SignOutForm } from "@/components/auth/sign-out-form";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthStatus } from "@/lib/supabase/mfa";
-import { signOut } from "./actions";
+
+export const metadata = { title: "Dashboard · Auth Patterns" };
 
 export default async function DashboardPage() {
   const auth = await getAuthStatus(await createClient());
@@ -14,13 +15,13 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <AuthHeader step="Protected" title="Dashboard" subtitle={`Signed in as ${auth.user.email}`} />
+      <div className="break-words">
+        <AuthHeader step="Protected" title="Dashboard" subtitle={`Signed in as ${auth.user.email}`} />
+      </div>
       <Link href="/2fa" className="text-center text-sm font-medium text-accent hover:text-accent-hi">
         Manage two-factor auth
       </Link>
-      <form action={signOut}>
-        <Button type="submit" variant="outline">Sign out</Button>
-      </form>
+      <SignOutForm />
     </div>
   );
 }

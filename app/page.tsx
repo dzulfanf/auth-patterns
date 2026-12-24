@@ -33,7 +33,7 @@ const patterns = [
     number: "05",
     slug: "passkey",
     name: "Passkey",
-    description: "WebAuthn-based biometric auth. Register and authenticate with device credentials.",
+    description: "A look at the browser WebAuthn ceremony. Nothing is stored and it does not sign you in.",
     tags: ["WebAuthn", "Biometric", "FIDO2"],
   },
   {
@@ -53,7 +53,7 @@ const patterns = [
 ];
 
 const stack = [
-  { name: "Next.js 15", desc: "App Router + Server Actions", icon: "▲" },
+  { name: "Next.js 16", desc: "App Router + Server Actions", icon: "▲" },
   { name: "Supabase", desc: "Auth, MFA, OAuth, SSR", icon: "⚡" },
   { name: "TypeScript", desc: "Strict mode throughout", icon: "TS" },
   { name: "Tailwind v4", desc: "CSS-first design tokens", icon: "✦" },
@@ -110,7 +110,7 @@ export default function HomePage() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-fg-soft">
-            A single Next.js 15 project housing 7 reference authentication
+            A single Next.js 16 project housing 7 reference authentication
             flows — from email/password to passkeys. Read the limits before you copy.
           </p>
 
